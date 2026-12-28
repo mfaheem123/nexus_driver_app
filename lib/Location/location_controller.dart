@@ -5,7 +5,7 @@ import 'package:location/location.dart' hide LocationAccuracy;
 class LocationController extends GetxController {
   final RxBool isAccessingLocation = RxBool(false);
   final RxString errorDescription = RxString("");
-
+///commit
   final Rx<LocationData?> userLocation = Rx<LocationData?>(null);
 
   void updateIsAccessingLocation(bool b) {
