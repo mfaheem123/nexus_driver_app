@@ -642,31 +642,38 @@ class RentalAgreement {
     });
 
     factory RentalAgreement.fromJson(Map<String, dynamic> json) => RentalAgreement(
+
         rentalAgreementNumber: json["rental_agreement_number"],
         rentalAgreementExpiry: json["rental_agreement_expiry"] == null ? null : DateTime.parse(json["rental_agreement_expiry"]),
         rentalAgreementExpiryTime: json["rental_agreement_expiry_time"],
         rentalAgreementDocument: json["rental_agreement_document"],
+
     );
 
     Map<String, dynamic> toJson() => {
+
         "rental_agreement_number": rentalAgreementNumber,
         "rental_agreement_expiry": "${rentalAgreementExpiry!.year.toString().padLeft(4, '0')}-${rentalAgreementExpiry!.month.toString().padLeft(2, '0')}-${rentalAgreementExpiry!.day.toString().padLeft(2, '0')}",
         "rental_agreement_expiry_time": rentalAgreementExpiryTime,
         "rental_agreement_document": rentalAgreementDocument,
+
     };
 }
 
 class RoadTax {
+
     dynamic roadTaxNumber;
     DateTime? roadTaxExpiry;
     String? roadTaxExpiryTime;
     dynamic roadTaxDocument;
 
     RoadTax({
+
         this.roadTaxNumber,
         this.roadTaxExpiry,
         this.roadTaxExpiryTime,
         this.roadTaxDocument,
+
     });
 
     factory RoadTax.fromJson(Map<String, dynamic> json) => RoadTax(

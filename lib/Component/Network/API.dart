@@ -7,8 +7,10 @@ import 'package:dio/dio.dart';
 import 'package:driver_app_alpha/Component/Network/baseUrl.dart';
 import 'package:driver_app_alpha/Component/Network/interceptor.dart';
 import 'package:driver_app_alpha/Component/Network/loader.dart';
+import 'package:get/get_core/src/get_main.dart' as getx;
 import 'package:get/get.dart' as getx;
 import 'package:get_storage/get_storage.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../routes/app_pages.dart';
 
 final String baseUrl = Environment().config.baseUrl;
@@ -62,8 +64,12 @@ class Api {
         return response;
       } on SocketException {
         BotToast.showText(text: 'No Internet connection');
+        return null;
       } on DioException catch (e) {
-        return returnResponse(e.response!);
+        if (e.response != null) {
+          return returnResponse(e.response!);
+        }
+        return null;
       }
     }
   }
@@ -95,8 +101,12 @@ class Api {
       return response;
     } on SocketException {
       BotToast.showText(text: 'No Internet connection');
+      return null;
     } on DioException catch (e) {
-      return returnResponse(e.response!);
+      if (e.response != null) {
+        return returnResponse(e.response!);
+      }
+      return null;
     }
   }
 
@@ -145,7 +155,10 @@ class Api {
           BotToast.closeAllLoading();
         }
       });
-      return returnResponse(e.response!);
+      if (e.response != null) {
+        return returnResponse(e.response!);
+      }
+      return null;
     }
   }
 
@@ -193,7 +206,10 @@ class Api {
       if (e.type == DioExceptionType.unknown) {
         BotToast.showText(text: 'No Internet connection');
       } else {
-        return returnResponse(e.response!);
+        if (e.response != null) {
+          return returnResponse(e.response!);
+        }
+        return null;
       }
     }
   }
@@ -286,7 +302,56 @@ class Api {
       }
     }
     BotToast.showText(text: 'Connection Error');
-    throw SocketException("No Internet");
+    return null;
+  }
+
+  /// Dynamic Company Phone Call helper method
+  Future<void> makeCompanyPhoneCall({String? fallbackNumber}) async {
+    try {
+        dynamic companyId = sp.read('company_id');
+      if (companyId == null || companyId.toString().trim().isEmpty) {
+        companyId = sp.read('selected_company_id');
+      }
+      if (companyId == null || companyId.toString().trim().isEmpty) {
+        companyId = "1";
+      }
+
+      var response = await get('drivers/company-number/${companyId.toString().trim()}');
+      if (response != null) {
+        var resData = response.data;
+        Map<String, dynamic>? dataMap;
+        if (resData is Map<String, dynamic>) {
+          dataMap = resData;
+        } else if (resData is String) {
+          dataMap = json.decode(resData);
+        }
+        if (dataMap != null && (dataMap['status'] == true || dataMap['status'] == 'true')) {
+          var data = dataMap['data'];
+          String? mobile = data != null ? data['mobile']?.toString() : null;
+          if (mobile != null && mobile.trim().isNotEmpty) {
+            final Uri url = Uri.parse("tel:${mobile.trim()}");
+            if (await canLaunchUrl(url)) {
+              await launchUrl(url);
+              return;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching dynamic company phone number: $e");
+    }
+
+    // Fallback if API or dynamic fetch fails
+    if (fallbackNumber != null && fallbackNumber.trim().isNotEmpty) {
+      final Uri url = Uri.parse("tel:${fallbackNumber.trim()}");
+      try {
+        if (await canLaunchUrl(url)) {
+          await launchUrl(url);
+        }
+      } catch (e) {
+        print("Error launching fallback dialer: $e");
+      }
+    }
   }
 }
 

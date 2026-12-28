@@ -25,6 +25,7 @@ class BrightnessWidget extends StatelessWidget {
     return AlertDialog(
       
       content: Obx(
+
         () => Container(
           alignment: Alignment.center,
           height: 48,
@@ -52,7 +53,6 @@ class BrightnessWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Slider.adaptive(
-                   
                         value: changedApplicationBrightness,
                         onChanged: (value) {
                           setApplicationBrightness(value);

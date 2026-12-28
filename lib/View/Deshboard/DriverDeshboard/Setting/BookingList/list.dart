@@ -3,6 +3,7 @@ import 'package:driver_app_alpha/Controller/navigationController.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Setting/Component/message.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Setting/Component/navigation_type.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Setting/Component/privacyPolicy.dart';
+import 'package:driver_app_alpha/Services/biometric_auth_service.dart';
 import 'package:driver_app_alpha/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -32,12 +33,12 @@ class SettingsScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: true,
-        actions: const [
-          Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Text("v 103.14", style: TextStyle(color: Colors.white)),
-          ),
-        ],
+        // actions: const [
+        //   Padding(
+        //     padding: EdgeInsets.all(8.0),
+        //     child: Text("v 103.14", style: TextStyle(color: Colors.white)),
+        //   ),
+        // ],
       ),
       body: SafeArea(
         child: Padding(
@@ -76,6 +77,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+
               const Divider(height: 2),
 
               // ----------------- Brightness Slider -------------------------------
@@ -175,11 +177,11 @@ class SettingsScreen extends StatelessWidget {
                   height: 60,
                   color: theme.cardColor,
                   child: Padding(
-                    padding: EdgeInsets.all(8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: Row(
                       children: [
-                        Icon(Icons.navigation, size: 30),
-                        SizedBox(width: 10),
+                        const Icon(Icons.navigation, size: 30),
+                        const SizedBox(width: 10),
                         Text(
                           "Navigation Type",
                           style: TextStyle(
@@ -188,6 +190,32 @@ class SettingsScreen extends StatelessWidget {
                             color: theme.textTheme.bodyMedium!.color,
                           ),
                         ),
+                        const Spacer(),
+                        Obx(() {
+                          final navCtrl = Get.isRegistered<NavigationController>()
+                              ? Get.find<NavigationController>()
+                              : Get.put(NavigationController(), permanent: true);
+                          final val = navCtrl.groupValue.value;
+                          String label = "Google";
+                          if (val == 2) {
+                            label = "Waze";
+                          }
+                          // else if (val == 3) {
+                          //   label = "Here We Go";
+                          // } else if (val == 4) {
+                          //   label = "All";
+                          // }
+                          return Text(
+                            label,
+                            style: TextStyle(
+                              color: theme.textTheme.bodyMedium!.color?.withOpacity(0.6),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          );
+                        }),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
                       ],
                     ),
                   ),
@@ -235,7 +263,7 @@ class SettingsScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       const Icon(Icons.bar_chart_rounded, size: 30),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Text(
                         "Hide Earning",
                         style: TextStyle(
@@ -256,6 +284,47 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              const Divider(height: 2),
+
+              const SizedBox(height: 10.0),
+
+              // ----------------- Fingerprint Login ---------------------------
+              Builder(
+                builder: (context) {
+                  final RxBool isFingerprintEnabled = BiometricAuthService.isBiometricLoginEnabled().obs;
+                  return Container(
+                    height: 60,
+                    color: theme.cardColor,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.fingerprint, size: 30),
+                          const SizedBox(width: 10),
+                          Text(
+                            "Fingerprint Login",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 18,
+                              color: theme.textTheme.bodyMedium!.color,
+                            ),
+                          ),
+                          const Spacer(),
+                          Obx(
+                            () => Switch(
+                              value: isFingerprintEnabled.value,
+                              onChanged: (value) {
+                                isFingerprintEnabled.value = value;
+                                BiometricAuthService.setBiometricLoginEnabled(value);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
               const Divider(height: 2),
             ],

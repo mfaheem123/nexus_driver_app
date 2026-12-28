@@ -1,89 +1,149 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AddsuggestionWidget extends StatelessWidget {
-  final onSelect;
+  final Function(String)? onSelect;
 
   AddsuggestionWidget({super.key, this.onSelect});
 
-  List suggestion = [
-    "1. Passenger on Board",
-    "2. Book me on",
-    "3. I am going on Break",
-    "4. I am finishing for the day",
-    "5. I am base",
-    "6. I am clear",
-    "7. Passenger taking multiple stops",
-    "8. I am going on break after this job",
-    "9. Is there any Meet and Greet changes for this job",
-    "10. Stuck in Traffic",
-    "11. Call me",
-    "12. I am going home",
-    "13. I am finishing for the day",
+  final List<String> suggestions = [
+    "PASSENGER ON BOARD",
+    "BOOK ME ON",
+    "I AM GOING ON BREAK",
+    "I AM FINISHING FOR THE DAY",
+    "I AM BASE",
+    "I AM CLEAR",
+    "PASSENGER TAKING MULTIPLE STOPS",
+    "GOING ON BREAK AFTER THIS JOB",
+    "MEET AND GREET CHANGES FOR THIS JOB",
+    "STUCK IN TRAFFIC",
+    "CALL ME",
+    "I AM GOING HOME",
   ];
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 50, right: 15, left: 5),
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: BorderRadius.only(
-            topRight: Radius.circular(20),
-            bottomRight: Radius.circular(20),
-            topLeft: Radius.circular(20),
+    const brandPurple = Color.fromARGB(255, 91, 19, 128);
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.48,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
-        ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Drag handle
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
 
-        child: Column(
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                color: Color.fromARGB(255, 91, 19, 128),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
+          // Header
+          Padding(
+            padding: const EdgeInsets.only(left: 18, right: 10, top: 6, bottom: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 20, color: brandPurple),
+                    SizedBox(width: 8),
+                    Text(
+                      "QUICK TEMPLATES",
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: brandPurple,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              height: 30,
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 20, color: Colors.grey),
+                  onPressed: () => Get.back(),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, thickness: 0.8, color: Colors.grey.shade200),
 
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Suggestions",
-                    style: TextStyle(fontSize: 15, color: Colors.white),
+          // List
+          Flexible(
+            child: ListView.separated(
+              shrinkWrap: true,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              itemCount: suggestions.length,
+              separatorBuilder: (_, __) => Divider(
+                height: 1,
+                thickness: 0.6,
+                color: Colors.grey.shade200,
+              ),
+              itemBuilder: (context, index) {
+                final item = suggestions[index];
+                return InkWell(
+                  onTap: () {
+                    if (onSelect != null) {
+                      onSelect!(item);
+                    }
+                    Get.back();
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: brandPurple,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1E293B),
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 12,
+                          color: Colors.grey.shade400,
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
-            Expanded(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: suggestion.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    title: Text(suggestion[index]),
-                    onTap: () {
-                      onSelect(suggestion[index]);
-                      Get.back();
-                    },
-                  );
-                },
-                separatorBuilder: (BuildContext context, int index) {
-                  return const SizedBox(
-                    width: 1,
-                    child: Divider(color: Colors.grey),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+        ],
       ),
     );
   }

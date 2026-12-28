@@ -1,3 +1,5 @@
+import 'package:driver_app_alpha/Component/location_disclosure_dialog.dart';
+import 'package:driver_app_alpha/Component/notification_disclosure_dialog.dart';
 import 'package:driver_app_alpha/Location/location_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,8 +31,13 @@ class LocationService {
     PermissionStatus status = await _location.hasPermission();
 
     if (status == PermissionStatus.denied) {
+      final bool agreed = await showLocationDisclosureDialog();
+      if (!agreed) {
+        return false;
+      }
       status = await _location.requestPermission();
       if (status == PermissionStatus.granted) {
+        await showNotificationDisclosureDialog();
         return true;
       }
       return false;
@@ -44,27 +51,33 @@ class LocationService {
       return false;
     }
 
+    await showNotificationDisclosureDialog();
     return Future.value(true);
   }
 
   Future<void> getUserLocation({required LocationController controller}) async {
     controller.updateIsAccessingLocation(true);
-    if (!(await checkForServiceAvailability())) {
-      controller.errorDescription.value = "Service not enabled";
-      controller.updateIsAccessingLocation(false);
+    try {
+      if (!(await checkForServiceAvailability())) {
+        controller.errorDescription.value = "Service not enabled";
+        return;
+      }
+      if (!(await checkForPermission())) {
+        controller.errorDescription.value = "Permission not given";
+        return;
+      }
 
-      return;
-    }
-    if (!(await checkForPermission())) {
-      controller.errorDescription.value = "Permission not given";
+      final LocationData data = await _location.getLocation().timeout(
+        const Duration(seconds: 10),
+      );
+      controller.errorDescription.value = ""; 
+      controller.updateUserLocation(data);
+    } catch (e) {
+      debugPrint("Error getting location: $e");
+      controller.errorDescription.value = "Could not fetch location. Please tap Retry.";
+    } finally {
       controller.updateIsAccessingLocation(false);
-      return;
     }
-
-    final LocationData data = await _location.getLocation();
-    controller.errorDescription.value = ""; 
-    controller.updateUserLocation(data);
-    controller.updateIsAccessingLocation(false);
   }
 }
 

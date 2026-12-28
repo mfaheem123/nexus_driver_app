@@ -81,7 +81,9 @@ class FlagDownScreen extends StatelessWidget {
                 ],
               ),
             ),
+
             const SizedBox(height: 6),
+
             SizedBox(
               height: hight / 2.5,
               width: width / 1,
@@ -107,6 +109,7 @@ class FlagDownScreen extends StatelessWidget {
                                   Icons.location_on,
                                   color: Colors.red,
                                 ),
+
                                 const SizedBox(width: 15),
 
                                 // Current Location TextField ---------------------------------------------------
@@ -168,6 +171,7 @@ class FlagDownScreen extends StatelessWidget {
                         ),
 
                         // Two Way TextField ---------------------------------------------------
+
                         Obx(
                           () => controller.viaLocation.value
                               ? Padding(
@@ -191,6 +195,7 @@ class FlagDownScreen extends StatelessWidget {
                         ),
 
                         // Name TextField ---------------------------------------------------
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -208,6 +213,7 @@ class FlagDownScreen extends StatelessWidget {
                             ),
 
                             // Number TextField ---------------------------------------------------
+
                             SizedBox(
                               height: 40,
                               width: width / 2.5,
@@ -222,9 +228,11 @@ class FlagDownScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 15),
 
                         // Email TextField ---------------------------------------------------
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -242,6 +250,7 @@ class FlagDownScreen extends StatelessWidget {
                             ),
 
                             // Luggage TextField ---------------------------------------------------
+
                             SizedBox(
                               height: 40,
                               width: width / 2.5,
@@ -256,12 +265,15 @@ class FlagDownScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 15),
 
                         // Person TextField ---------------------------------------------------
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+
                             SizedBox(
                               height: 40,
                               width: width / 2.5,
@@ -276,6 +288,7 @@ class FlagDownScreen extends StatelessWidget {
                             ),
 
                             // Two Way Select Drop Down ---------------------------------------------------
+
                             Container(
                               alignment: Alignment.center,
                               height: 55,
@@ -310,14 +323,15 @@ class FlagDownScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 40),
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             CustomButton(
                               text: "Reset",
                               color: Colors.green,
-
                               style: const TextStyle(
                                 fontSize: 20,
                                 color: Colors.white,

@@ -69,7 +69,6 @@ class _JobAlertScreenState extends State<JobAlertScreen> {
                   const SizedBox(height: 10),
                   detailRow(Icons.location_on, "Pickup:  ", ""),
                   const SizedBox(height: 8),
-
                   // ✅ VIA LOCATIONS IF AVAILABLE
                   // Column(
                   //   crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,9 +106,7 @@ class _JobAlertScreenState extends State<JobAlertScreen> {
                         elevation: 6,
                       ),
                       icon: const Icon(Icons.check, color: Colors.white),
-                      label: const Text(
-                        "Accept",
-                        style: TextStyle(fontSize: 20, color: Colors.white),
+                      label: const Text("Accept", style: TextStyle(fontSize: 20, color: Colors.white),
                       ),
                     ),
                   ),

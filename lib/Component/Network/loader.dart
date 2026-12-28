@@ -2,7 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:driver_app_alpha/Component/color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:get/get.dart';
+// import 'package:get/get.dart';
 
 class LoaderClass extends StatelessWidget {
   LoaderClass({this.colorOne, this.colorTwo});

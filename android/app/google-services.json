@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "532500206034",
+    "project_id": "nexus-texh-group-ltd",
+    "storage_bucket": "nexus-texh-group-ltd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532500206034:android:0a0db606acd1fe0e97f80b",
+        "android_client_info": {
+          "package_name": "com.nexustechgroupltd.driverapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzvp_IeHtCbWpIyRxOusMFktg3NK6AwA8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

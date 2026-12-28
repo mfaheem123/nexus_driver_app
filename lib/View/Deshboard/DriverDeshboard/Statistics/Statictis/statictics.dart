@@ -1,40 +1,50 @@
-import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:driver_app_alpha/Component/color.dart';
-import 'package:driver_app_alpha/Component/customButton.dart';
 import 'package:driver_app_alpha/Component/textStyle.dart';
-import 'package:driver_app_alpha/Component/textfield.dart';
-import 'package:driver_app_alpha/Controller/date_controller.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Statistics/Component/component_statistica.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
+import '../Controller/statistics_controller.dart';
 
 class StaticticsScreen extends StatelessWidget {
   const StaticticsScreen({super.key});
+
+  String _formatAmount(dynamic val) {
+    if (val == null) return "0.00";
+    double? d = double.tryParse(val.toString());
+    return d != null ? d.toStringAsFixed(2) : "0.00";
+  }
+
+  int _formatCount(dynamic val) {
+    if (val == null) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dateStartController = Get.put(DateStartController());
-    final dateEndController = Get.put(DateEndController());
-    const List<String> list = ["Cash", "Credit"];
-    RxBool typeCash = false.obs;
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
+    final controller = Get.put(StatisticsController());
     final theme = Theme.of(context);
+    final width = MediaQuery.of(context).size.width;
+
     return Scaffold(
-      body: Column(
-        children: [
-          // APP BAR PURPLE COLOR---------------------------
-          Container(
-            // height: height / 1.8,
-            decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 91, 19, 128),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 35, horizontal: 12),
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            children: [
+              // Top Purple Section (App Theme)
+            Container(
+              decoration: const BoxDecoration(
+                color: Color.fromARGB(255, 91, 19, 128),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
+              ),
+              padding: const EdgeInsets.only(left: 13, right: 16, top: 12, bottom: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // App Bar Row
                   Row(
                     children: [
                       IconButton(
@@ -44,372 +54,360 @@ class StaticticsScreen extends StatelessWidget {
                         icon: const Icon(
                           Icons.arrow_back,
                           color: Colors.white,
-                          size: 30.0,
+                          size: 28.0,
                         ),
                       ),
-                      const SizedBox(width: 15),
+                      const SizedBox(width: 10),
                       Text(
                         'Statistics',
                         style: gilroySemiBold(
                           color: Colors.white,
-                          fontSize: 30,
+                          fontSize: 26,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const Spacer(),
-                      // IconButton(
-                      //   onPressed: () {},
-                      //   icon: const Icon(
-                      //     Icons.calendar_month_outlined,
-                      //     color: Colors.white,
-                      //     size: 25.0,
-                      //   ),
-                      // ),
+                      IconButton(
+                        onPressed: () {
+                          controller.onRefreshPressed();
+                        },
+                        icon: const Icon(
+                          Icons.refresh,
+                          color: Colors.white,
+                          size: 26.0,
+                        ),
+                      ),
                     ],
                   ),
-                  //  AppBar End-----------------------------
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 20.0,
-                      right: 5.0,
-                      top: 1.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 25.0),
-                          child: Text(
-                            "Custom Date Range:",
-                            style: gilroyMedium(
-                              color: DynamicColors.IncidentType,
-                            ),
+                  const SizedBox(height: 10),
+
+                  // Custom Date Range Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 38.0),
+                        child: Text(
+                          "Custom Date Range:",
+                          style: gilroyMedium(
+                            color: Colors.white,
+                            fontSize: 14,
                           ),
                         ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(
-                            Icons.refresh,
-                            color: DynamicColors.IncidentType,
-                            size: 30.0,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+
+                  const SizedBox(height: 8),
+
+                  // Date Pickers + Calculate Button Row
                   Row(
                     children: [
                       const Icon(
                         Icons.calendar_month,
                         size: 30.0,
-                        color: DynamicColors.IncidentType,
+                        color: Colors.white,
                       ),
                       const SizedBox(width: 10),
-
-                      Column(
-                        children: [
-                          // -----------Date text Field -----------------------------
-                          SizedBox(
-                            width: width / 2.4,
-                            height: 38.0,
-                            child: Obx(
-                              () => TextField(
-                                controller: dateStartController
-                                    .startDateController
-                                    .value,
-                                readOnly: true, // direct typing disable
-                                decoration: InputDecoration(
-                                  label: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                    ),
-                                    color: theme.scaffoldBackgroundColor,
-                                    child: const Text(
-                                      "Start Date",
-                                      style: TextStyle(
-                                        color: Color.fromARGB(
-                                          255,
-                                          124,
-                                          124,
-                                          124,
-                                        ),
-                                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            // Start Date
+                            SizedBox(
+                              height: 38.0,
+                              child: Obx(
+                                () => TextField(
+                                  controller: controller.startDateController.value,
+                                  readOnly: true,
+                                  style: gilroyMedium(fontSize: 13, color: Colors.black),
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                    hintText: "Start Date",
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide.none,
                                     ),
                                   ),
-                                  border: OutlineInputBorder(),
+                                  onTap: () {
+                                    controller.pickStartDate(context);
+                                  },
                                 ),
-                                onTap: () {
-                                  dateStartController.pickDate(context);
-                                },
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 8.0),
+                            const SizedBox(height: 8.0),
 
-                          // -----------Date text Field -----------------------------
-                          SizedBox(
-                            width: width / 2.4,
-                            height: 38.0,
-                            child: Obx(
-                              () => TextField(
-                                controller:
-                                    dateEndController.startDateController.value,
-                                readOnly: true, // direct typing disable
-                                decoration: InputDecoration(
-                                  label: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      // vertical: ,
-                                    ),
-                                    color: theme.scaffoldBackgroundColor,
-                                    child: const Text(
-                                      "End Date",
-                                      style: TextStyle(
-                                        color: Color.fromARGB(
-                                          255,
-                                          124,
-                                          124,
-                                          124,
-                                        ),
-                                      ),
+                            // End Date
+                            SizedBox(
+                              height: 38.0,
+                              child: Obx(
+                                () => TextField(
+                                  controller: controller.endDateController.value,
+                                  readOnly: true,
+                                  style: gilroyMedium(fontSize: 13, color: Colors.black),
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                    hintText: "End Date",
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide.none,
                                     ),
                                   ),
-                                  border: OutlineInputBorder(),
+                                  onTap: () {
+                                    controller.pickEndDate(context);
+                                  },
                                 ),
-                                onTap: () {
-                                  dateEndController.pickDate(context);
-                                },
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      const Spacer(),
-                      // ------------BUTTON OF CALCULATE---------------------
+                      const SizedBox(width: 12),
+
+                      // Calculate Button
                       SizedBox(
-                        width: width / 3,
-                        child: CustomButton(
-                          padding: EdgeInsets.all(2),
-                          color: Colors.green,
-                          onPressed: () {},
-                          elevation: 5,
-                          borderRadius: BorderRadius.circular(5.0),
-                          text: "Calculate",
-                          style: gilroyBold(
-                            color: DynamicColors.whiteColor,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            // latterSpacing: 50.0,
+                        height: 84,
+                        width: width * 0.28,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: DynamicColors.greenColor,
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 3,
+                          ),
+                          onPressed: () {
+                            controller.onCalculatePressed();
+                          },
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              "Calculate",
+                              textAlign: TextAlign.center,
+                              style: gilroyBold(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20.0),
+
+                  const SizedBox(height: 16.0),
+
+                  // Select Payment Type Label
                   Padding(
-                    padding: const EdgeInsets.only(left: 45.0, bottom: 8.0),
+                    padding: const EdgeInsets.only(left: 38.0, bottom: 6.0),
                     child: Text(
-                      "Select Payment Type",
-                      style: gilroyMedium(color: DynamicColors.IncidentType),
+                      "Select Payment Type:",
+                      style: gilroyMedium(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
+
+                  // Dropdown Row
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const Icon(
                         Icons.payment,
                         size: 30.0,
-                        color: DynamicColors.IncidentType,
+                        color: Colors.white,
                       ),
                       const SizedBox(width: 10.0),
-                      SizedBox(
-                        width: width / 2.2,
-                        child: DropdownButtonFormField<String>(
-                          hint: Text(
-                            "Select Payment",
-                            style: TextStyle(fontSize: 15),
-                          ),
-                          items: list.map((item) {
-                            return DropdownMenuItem<String>(
-                              value: item,
-                              child: Text(
-                                item,
-                                style: const TextStyle(fontSize: 14),
+                      Expanded(
+                        child: Obx(() {
+                          if (controller.isLoadingPaymentTypes.value) {
+                            return Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Align(
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: DynamicColors.greenColor),
+                                ),
                               ),
                             );
-                          }).toList(),
-                          onChanged: (value) {
-                            int index = list.indexOf(value!);
-                            typeCash.value = index == 1;
-                          },
+                          }
 
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(horizontal: 2),
-                          ),
-                        ),
-                      ),
-                      // Container(
-                      //   height: 52,
-                      //   width: width / 2.5,
-                      //   alignment: Alignment.center,
+                          return Container(
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: controller.selectedPaymentTypeId.value,
+                                isExpanded: true,
+                                icon: const Icon(Icons.arrow_drop_down, color: Colors.black),
+                                items: controller.paymentTypes.map((item) {
+                                  String rawName = item['name'].toString();
+                                  String formattedName = rawName.split(' ').map((w) {
+                                    if (w.isEmpty) return '';
+                                    return w[0].toUpperCase() + w.substring(1).toLowerCase();
+                                  }).join(' ');
 
-                      //   child: CustomDropdown(
-                      //     items: list,
-                      //     hintText: "Select Payment",
-
-                      //     initialItem: list[0],
-
-                      //     onChanged: (value) {
-                      //       int index = list.indexOf(value!);
-                      //       // typeCash.value = index == 1;
-                      //     },
-                      //   ),
-                      // ),
-                    ],
-                  ),
-                  const SizedBox(height: 5.0),
-                  const Divider(height: 12.0, color: Colors.white),
-                  const SizedBox(height: 10.0),
-                  // -----------  Today or Yesterday Section----------------
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 30.0,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 10),
-                          Column(
-                            children: [
-                              Text(
-                                "Today",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
+                                  return DropdownMenuItem<String>(
+                                    value: item['id'].toString(),
+                                    child: Text(
+                                      formattedName,
+                                      style: gilroyMedium(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    controller.selectedPaymentTypeId.value = val;
+                                    controller.fetchStatistics();
+                                  }
+                                },
                               ),
-                              Text(
-                                "5 | £15.10",
-
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 30.0,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 10.0),
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Yesterday",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                              Text(
-                                "5 | £15.10",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 15.0),
-                  // ----------------LAST WEEEK OR LAST MINTH SECTION----------------------------------
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 30.0,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 10),
-                          Column(
-                            children: [
-                              Text(
-                                "Last Week",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                              Text(
-                                "0.000",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 30.0,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 5.0),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Last Month",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 14.0,
-                                ),
-                              ),
-                              Text(
-                                "0.000",
-                                style: gilroyRegular(
-                                  color: DynamicColors.IncidentType,
-                                  fontSize: 15.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          );
+                        }),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-          ),
 
-          ListOfCash(),
+            const SizedBox(height: 12),
+
+            // Summary Cards Grid (2x2)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Obx(() {
+                var today = controller.summaryCards['today'] ?? {};
+                var yesterday = controller.summaryCards['yesterday'] ?? {};
+                var lastWeek = controller.summaryCards['last_week'] ?? {};
+                var lastMonth = controller.summaryCards['last_month'] ?? {};
+
+                return GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.3,
+                  children: [
+                    _buildSummaryCard(
+                      title: "Today",
+                      earnings: _formatAmount(today['earnings']),
+                      bookings: _formatCount(today['bookings']),
+                      theme: theme,
+                    ),
+                    _buildSummaryCard(
+                      title: "Yesterday",
+                      earnings: _formatAmount(yesterday['earnings']),
+                      bookings: _formatCount(yesterday['bookings']),
+                      theme: theme,
+                    ),
+                    _buildSummaryCard(
+                      title: "Last Week",
+                      earnings: _formatAmount(lastWeek['earnings']),
+                      bookings: _formatCount(lastWeek['bookings']),
+                      theme: theme,
+                    ),
+                    _buildSummaryCard(
+                      title: "Last Month",
+                      earnings: _formatAmount(lastMonth['earnings']),
+                      bookings: _formatCount(lastMonth['bookings']),
+                      theme: theme,
+                    ),
+                  ],
+                );
+              }),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Bookings List Section
+            const ListOfCash(),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+  Widget _buildSummaryCard({
+    required String title,
+    required String earnings,
+    required int bookings,
+    required ThemeData theme,
+  }) {
+    bool hasData = earnings != "0.00" || bookings > 0;
+
+    return Container(
+      padding: const EdgeInsets.all(12.0),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: gilroyMedium(
+              fontSize: 14,
+              color: theme.textTheme.bodyMedium?.color ?? Colors.black87,
+            ),
+          ),
+          Text(
+            "£$earnings",
+            style: gilroyBold(
+              fontSize: 20,
+              color: theme.textTheme.bodyMedium?.color ?? Colors.black,
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: hasData ? 0.4 : 0.0,
+              backgroundColor: Colors.grey.shade200,
+              color: DynamicColors.greenColor,
+              minHeight: 4,
+            ),
+          ),
+          Text(
+            "$bookings Bookings",
+            style: gilroyRegular(
+              fontSize: 12,
+              color: Colors.grey.shade600,
+            ),
+          ),
         ],
       ),
     );

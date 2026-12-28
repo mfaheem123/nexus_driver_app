@@ -67,7 +67,10 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ),
               ),
             ),
+
             const SizedBox(height: 10),
+
+
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -90,6 +93,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 20),
 
             // Current Balance Option
@@ -104,6 +108,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                     });
                   },
                 ),
+
                 const Text(
                   "Current balance",
                   style: TextStyle(
@@ -114,11 +119,12 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ),
               ],
             ),
+
             Padding(
               padding: EdgeInsets.only(left: 50),
               child: Row(
                 children: [
-                  Text(
+                   Text(
                     "456 £",
                     style: TextStyle(
                       fontSize: 20,
@@ -131,6 +137,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 15),
 
             // Others Option
@@ -145,6 +152,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                     });
                   },
                 ),
+
                 Text(
                   "Others",
                   style: TextStyle(
@@ -153,7 +161,9 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                     color: theme.textTheme.bodyMedium!.color,
                   ),
                 ),
+
                 const SizedBox(width: 10),
+
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
@@ -172,6 +182,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ),
               ],
             ),
+
             const SizedBox(height: 20),
 
             // Pay Now Button
@@ -187,6 +198,7 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 ),
               ),
             ),
+
             const SizedBox(height: 25),
 
             // Payment Activity
@@ -198,7 +210,9 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
                 color: Colors.blue,
               ),
             ),
+
             const SizedBox(height: 5),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -218,7 +232,9 @@ class _DriverPaymentScreenState extends State<DriverPaymentScreen> {
               ],
             ),
 
+
             const SizedBox(height: 20),
+
 
             // Back Button
             Center(

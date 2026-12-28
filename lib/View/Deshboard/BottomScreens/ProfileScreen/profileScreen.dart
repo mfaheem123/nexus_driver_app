@@ -48,7 +48,9 @@ class ProfileScreen extends StatelessWidget {
                     // ),
                   ],
                 ),
+
                 const SizedBox(height: 15),
+
                 Text(
                   controller.driverDetailsModel!.driver!.username??"Guest",
                   style: const TextStyle(
@@ -57,7 +59,9 @@ class ProfileScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const SizedBox(height: 5),
+
                  Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -66,6 +70,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(controller.driverDetailsModel!.driver!.address??"No address", style: TextStyle(color: Colors.white70)),
                   ],
                 ),
+
                 const SizedBox(height: 15),
 
                 // Profile Info Card
@@ -79,41 +84,50 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
                       _ProfileInfoItem(
                         title: "Full Name",
                         value: controller.driverDetailsModel!.driver!.username??"Guest" ,
                       ),
+
                       _ProfileInfoItem(
                         title: "Email",
                         value: controller.driverDetailsModel!.driver!.email??"Guest@gmail.com" ,
                       ),
+
                        _ProfileInfoItem(
                         title: "Address",
                         value: controller.driverDetailsModel!.driver!.address??"No address" ,
                       ),
+
                        _ProfileInfoItem(
                         title: "Phone Number",
                         value: controller.driverDetailsModel!.driver!.mobile ??"Guest" ,
                         flagEmoji: "🇬🇧",
                       ),
+
                       _ProfileInfoItem(
                         title: "Joining Date",
                         value: controller.driverDetailsModel!.driver!.startDate ??"Guest",
                       ),
+
                        _ProfileInfoItem(
                         title: "Allotted vehicle",
                         value: controller.driverDetailsModel!.driver!.vehicle!.vehicleType!.name ??"No vehicle",
                       ),
+
                        _ProfileInfoItem(
                         title: "Current vehicle",
                         value: controller.driverDetailsModel!.driver!.vehicle!.vehicleType!.name ??"No vehicle",
                       ),
+
                       const SizedBox(height: 10),
+
                       GestureDetector(
                         onTap: () {
                           Get.to(ViewDocument_Screen());
                         },
-                        child: Text(
+                        child: const Text(
                           "View Document",
                           style: TextStyle(
                             color: Colors.amber,
@@ -125,6 +139,7 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+
                 const SizedBox(height: 30),
 
                 // Go Back Button
@@ -187,7 +202,6 @@ class _ProfileInfoItem extends StatelessWidget {
               text: flagEmoji != null ? "$flagEmoji $value" : value,
               style: const TextStyle(
                 color: Colors.white70,
-
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),

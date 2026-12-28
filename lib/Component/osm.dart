@@ -17,7 +17,7 @@ class OpenStreetMapScreen extends StatelessWidget {
           : FlutterMap(
               options: MapOptions(
                 initialCenter:
-                    controller.currentLatLng.value ?? LatLng(24.8607, 67.0011),
+                    controller.currentLatLng.value ?? const LatLng(24.8607, 67.0011),
                 initialZoom: 15,
                 onTap: (tapPos, point) {
                   controller.updateLocation(point); // ✅ pickup update
@@ -26,8 +26,8 @@ class OpenStreetMapScreen extends StatelessWidget {
               children: [
                 TileLayer(
                   urlTemplate:
-                      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  subdomains: ['a', 'b', 'c'],
+                      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  userAgentPackageName: 'com.nexus.driver_app_alpha',
                 ),
 
                 // 🔹 Pickup + Drop-off markers
