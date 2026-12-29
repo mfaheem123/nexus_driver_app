@@ -6,6 +6,7 @@ import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import '../../Routes/app_pages.dart';
 import 'DriverDeshboard/Booking/FareMeter/RideInfoScreen.dart';
+import 'DriverDeshboard/DriverDeshboard/controller/controller.dart';
 import 'check_job_Model.dart';
 import 'getNotificationModelByID.dart';
 
@@ -66,6 +67,7 @@ class Notificationcontroller extends GetxController {
 
         /// 👇 ACCEPT
         if (statusId == 15) {
+          await Get.find<TimerController>().goOnlineForJob();
           await preloadBookingForRide(jobId);
           if (jobtype == false) {
             Get.offAllNamed(

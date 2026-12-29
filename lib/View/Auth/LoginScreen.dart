@@ -1,7 +1,6 @@
 
 import 'package:driver_app_alpha/Component/Network/API.dart';
 import 'package:driver_app_alpha/Component/location_disclosure_dialog.dart';
-import 'package:driver_app_alpha/Component/notification_disclosure_dialog.dart';
 import 'package:driver_app_alpha/Component/preload_navigation.dart';
 import 'package:driver_app_alpha/Component/textStyle.dart';
 import 'package:driver_app_alpha/Routes/app_pages.dart';
@@ -182,9 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       return false;
     }
-
-    // Location permission allow hone ke baad notification disclosure popup dikhana
-    await showNotificationDisclosureDialog();
 
     return true;
   }
@@ -588,6 +584,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ],
+                          ),
+
+                          const SizedBox(height: 10),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              "Your live location is shared with the CabFlow dispatch system",
+                              maxLines: 1,
+                              style: gilroyMedium(
+                                color: theme.textTheme.bodyMedium?.color,
+                                fontSize: 11,
+                              ),
+                            ),
                           ),
 
                           // 🌟 FINGERPRINT BIOMETRIC BUTTON DESIGN (Visible only when enabled in Settings)

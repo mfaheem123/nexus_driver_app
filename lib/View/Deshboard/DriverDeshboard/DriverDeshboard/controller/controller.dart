@@ -444,6 +444,8 @@ import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/DriverDeshboard/
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/status.dart' as status;
 import 'package:driver_app_alpha/Component/Network/API.dart';
+import 'package:driver_app_alpha/Component/location_disclosure_dialog.dart';
+import 'package:driver_app_alpha/Component/notification_disclosure_dialog.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Booking/FareMeter/fare_Controller.dart';
 import 'package:driver_app_alpha/Routes/app_pages.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/Booking/models/declined_booking_model.dart';
@@ -493,6 +495,8 @@ class Deshboard extends GetxController {
       );
     } finally {
       LogoutLoader.value = false;
+      // Logout failed: the driver is still online, so resume live tracking.
+      timerController.resumeTrackingIfOnline();
     }
   }
 
@@ -941,6 +945,15 @@ class TimerController extends GetxController with WidgetsBindingObserver {
   // final String socketUrl = "ws://158.220.92.206:5000/websocket/driver-tracking";
   final String socketUrl = "wss://www.nexustechnologys.com/websocket/driver-tracking";
 
+  static const String _kDriverOnlineKey = 'driver_online';
+
+  /// True only after the driver logs in, taps "Go Online" or accepts/starts a job.
+  /// The location foreground service must never run while this is false.
+  final RxBool isOnline = false.obs;
+  final RxBool isChangingOnlineStatus = false.obs;
+
+  bool get _isTrackingAllowed => _isLoggedIn && isOnline.value;
+
   bool get _isLoggedIn {
     final token = box.read('token');
     final driverId = box.read('id');
@@ -954,8 +967,9 @@ class TimerController extends GetxController with WidgetsBindingObserver {
         distanceFilter: 0,
         intervalDuration: const Duration(seconds: 5),
         foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'CabFlow Driver Active',
-          notificationText: 'Sharing live location in background',
+          notificationTitle: 'You are online',
+          notificationText:
+              'Sharing your live location with dispatch to receive jobs. Open the app to go offline.',
           notificationChannelName: 'Driver Live Tracking',
           enableWakeLock: true,
           setOngoing: true,
@@ -994,8 +1008,122 @@ class TimerController extends GetxController with WidgetsBindingObserver {
     if (box.read("running") == true) {
       startTimer();
     }
-    if (_isLoggedIn || box.read("running") == true) {
+    isOnline.value = _isLoggedIn && box.read(_kDriverOnlineKey) == true;
+    resumeTrackingIfOnline();
+  }
+
+  // ================= ONLINE / OFFLINE =================
+  void _setOnline(bool value) {
+    isOnline.value = value;
+    box.write(_kDriverOnlineKey, value);
+  }
+
+  void resumeTrackingIfOnline() {
+    if (_isTrackingAllowed) startSocketSession();
+  }
+
+  /// Called when the driver logs in or taps "Go Online". Returns true if online.
+  /// [askNotification] is false at login: the dashboard asks for it itself.
+  Future<bool> goOnline({bool askNotification = true}) async {
+    if (isOnline.value) {
+      resumeTrackingIfOnline();
+      return true;
+    }
+    if (!_isLoggedIn || isChangingOnlineStatus.value) return false;
+
+    isChangingOnlineStatus.value = true;
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        Get.snackbar(
+          "Location Off",
+          "Please turn on GPS / Location Services to go online.",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        if (!await showLocationDisclosureDialog()) return false;
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        Get.snackbar(
+          "Permission Required",
+          "Please allow location permission to go online and receive jobs.",
+          snackPosition: SnackPosition.BOTTOM,
+          mainButton: TextButton(
+            onPressed: () => Geolocator.openAppSettings(),
+            child: const Text("SETTINGS"),
+          ),
+        );
+        return false;
+      }
+
+      // The ongoing "You are online" notification must be visible to the driver.
+      if (askNotification) await showNotificationDisclosureDialog();
+
+      if (!_isLoggedIn) return false;
+      _setOnline(true);
       startSocketSession();
+      return true;
+    } catch (e) {
+      print("⚠️ goOnline error: $e");
+      return false;
+    } finally {
+      isChangingOnlineStatus.value = false;
+    }
+  }
+
+  /// Accepting a job or starting the meter puts the driver on duty.
+  /// Awaits the tracking stream so it is opened before any other GPS listener:
+  /// geolocator shares one stream, and the first listener's settings win.
+  Future<void> goOnlineForJob() async {
+    if (!_isLoggedIn) return;
+    if (!isOnline.value) {
+      _setOnline(true);
+      startSocketSession();
+    }
+    await ensureBackgroundTrackingStarted();
+  }
+
+  /// Called when the driver taps "Go Offline". Stops the foreground service.
+  bool goOffline() {
+    if (Get.isRegistered<FareController>() &&
+        Get.find<FareController>().positionStream != null) {
+      Get.snackbar(
+        "Ride in progress",
+        "Please complete the current ride before going offline.",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
+    }
+    _setOnline(false);
+    stopSocket();
+    return true;
+  }
+
+  /// Latest tracked position, or a one-off fix when there is no recent one.
+  Future<Position?> currentPosition() async {
+    final latest = _latestPosition;
+    if (latest != null &&
+        DateTime.now().difference(latest.timestamp).inSeconds <= 15) {
+      return latest;
+    }
+    try {
+      return _latestPosition = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 4),
+        ),
+      );
+    } catch (_) {
+      try {
+        return _latestPosition ?? await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        return null;
+      }
     }
   }
 
@@ -1009,8 +1137,9 @@ class TimerController extends GetxController with WidgetsBindingObserver {
     startTimer();
   }
 
-  /// 🔥 NEW: socket session start (LOGIN ke baad call karo)
+  /// Starts live tracking. Only runs while the driver is online.
   void startSocketSession() {
+    if (!_isTrackingAllowed) return;
     print("=== START SOCKET SESSION ===");
 
     _shouldKeepSocketAlive = true;
@@ -1023,7 +1152,7 @@ class TimerController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> ensureBackgroundTrackingStarted() async {
-    if (!_shouldKeepSocketAlive || !_isLoggedIn) return;
+    if (!_shouldKeepSocketAlive || !_isTrackingAllowed) return;
     if (_positionStreamSubscription != null) return;
 
     try {
@@ -1036,6 +1165,8 @@ class TimerController extends GetxController with WidgetsBindingObserver {
         return;
       }
 
+      // Re-check: the driver may have gone offline during the awaits above.
+      if (!_shouldKeepSocketAlive || !_isTrackingAllowed) return;
       if (_positionStreamSubscription != null) return;
 
       _positionStreamSubscription = Geolocator.getPositionStream(
@@ -1090,6 +1221,7 @@ class TimerController extends GetxController with WidgetsBindingObserver {
 
   // ================= LOGOUT =================
   void logoutReset() {
+    _setOnline(false);
     stopTimer();
     stopSocket();
   }
@@ -1111,7 +1243,7 @@ class TimerController extends GetxController with WidgetsBindingObserver {
         Connectivity().onConnectivityChanged.listen((result) {
           if (result.contains(ConnectivityResult.mobile) ||
               result.contains(ConnectivityResult.wifi)) {
-            if (_isLoggedIn) {
+            if (_isTrackingAllowed) {
               print("🌐 Internet Back → Reconnect Tracking Socket");
               _shouldKeepSocketAlive = true;
               if (!_isSocketConnected || _channel == null || _channel!.closeCode != null) {
@@ -1150,29 +1282,36 @@ class TimerController extends GetxController with WidgetsBindingObserver {
       } catch (_) {}
       _channel = null;
 
-      _channel = WebSocketChannel.connect(Uri.parse(socketUrl));
+      final channel = WebSocketChannel.connect(Uri.parse(socketUrl));
+      _channel = channel;
 
-      _channel!.ready.then((_) {
+      // Ignore late events from a socket that was already closed or replaced,
+      // e.g. when the driver goes offline and straight back online.
+      channel.ready.then((_) {
+        if (!identical(_channel, channel)) return;
         _isSocketConnected = true;
         print("✅ Socket Connected");
         if (_latestPosition != null) {
           _sendPosition(_latestPosition!);
         }
       }).catchError((error) {
+        if (!identical(_channel, channel)) return;
         _isSocketConnected = false;
         print("Socket Handshake Error: $error");
         _scheduleReconnect();
       });
 
-      _channel!.stream.listen(
+      channel.stream.listen(
         (message) => print("Socket Response: $message"),
         onError: (error) {
+          if (!identical(_channel, channel)) return;
           _isSocketConnected = false;
           _channel = null;
           print("Socket Error: $error");
           _scheduleReconnect();
         },
         onDone: () {
+          if (!identical(_channel, channel)) return;
           _isSocketConnected = false;
           _channel = null;
           print("Socket Closed");
@@ -1315,26 +1454,7 @@ class TimerController extends GetxController with WidgetsBindingObserver {
     try {
       await ensureBackgroundTrackingStarted();
 
-      Position? pos;
-      if (_latestPosition != null &&
-          DateTime.now().difference(_latestPosition!.timestamp).inSeconds <= 15) {
-        pos = _latestPosition;
-      }
-
-      if (pos == null) {
-        try {
-          pos = await Geolocator.getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: Duration(seconds: 4),
-            ),
-          );
-          _latestPosition = pos;
-        } catch (_) {
-          pos = _latestPosition ?? await Geolocator.getLastKnownPosition();
-        }
-      }
-
+      final Position? pos = await currentPosition();
       if (pos != null) {
         await _sendPosition(pos);
       }
@@ -1360,7 +1480,8 @@ class TimerController extends GetxController with WidgetsBindingObserver {
     _positionStreamSubscription = null;
 
     try {
-      _channel?.sink.close(status.goingAway);
+      // Clients may only send 1000 or 3000-4999; 1001 (goingAway) throws.
+      _channel?.sink.close(status.normalClosure);
     } catch (_) {}
 
     _channel = null;
@@ -1379,7 +1500,7 @@ class TimerController extends GetxController with WidgetsBindingObserver {
         startTimer();
       }
 
-      if (_isLoggedIn) {
+      if (_isTrackingAllowed) {
         _shouldKeepSocketAlive = true;
         if (!_isSocketConnected || _channel == null || _channel!.closeCode != null) {
           connectToSocket();

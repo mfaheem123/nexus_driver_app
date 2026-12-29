@@ -1321,7 +1321,7 @@ class _RideInfoScreenState extends State<RideInfoScreen> {
     }
   }
 
-  StreamSubscription<Position>? _positionStreamSubscription;
+  Timer? _distanceTimer;
 
   void _initFeaturesWebSocket() {
     // final String wsUrl = "ws://158.220.92.206:5000/websocket/driver-app-features?driver_id=${Api().sp.read('id')}";
@@ -1409,16 +1409,23 @@ class _RideInfoScreenState extends State<RideInfoScreen> {
       if (permission == LocationPermission.deniedForever) return;
     }
 
-    _positionStreamSubscription?.cancel();
-    _positionStreamSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
-      ),
-    ).listen((Position position) {
-      if (!mounted) return;
-      _calculateDistance(position);
-    });
+    if (!mounted) return;
+
+    // Poll instead of opening a position stream: geolocator shares one stream
+    // app-wide, so a stream opened here without a foreground service would stop
+    // live tracking and the fare meter from working in the background.
+    _distanceTimer?.cancel();
+    _distanceTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _refreshDistance(),
+    );
+    _refreshDistance();
+  }
+
+  Future<void> _refreshDistance() async {
+    final position = await Get.find<TimerController>().currentPosition();
+    if (!mounted || position == null) return;
+    _calculateDistance(position);
   }
 
   void _calculateDistance(Position driverPos) {
@@ -1449,8 +1456,8 @@ class _RideInfoScreenState extends State<RideInfoScreen> {
   @override
   void dispose() {
     _channel?.sink.close();
-    _positionStreamSubscription?.cancel();
-    _positionStreamSubscription = null;
+    _distanceTimer?.cancel();
+    _distanceTimer = null;
     WakelockPlus.disable();
     super.dispose();
   }

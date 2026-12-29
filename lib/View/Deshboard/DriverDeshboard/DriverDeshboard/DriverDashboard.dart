@@ -2048,6 +2048,114 @@ class _DashboardHomeState extends State<DashboardHome> {
     }
   }
 
+  Future<void> _confirmGoOffline() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Go offline?"),
+        content: const Text(
+          "Your live location will stop being shared with dispatch and you may not receive new jobs.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text("Stay Online"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text("Go Offline", style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) timerController.goOffline();
+  }
+
+  Widget _buildOnlineToggle() {
+    const Color purple = Color.fromARGB(255, 91, 19, 128);
+    return Obx(() {
+      final bool online = timerController.isOnline.value;
+      final bool busy = timerController.isChangingOnlineStatus.value;
+      final Color statusColor = online ? Colors.green : Colors.redAccent;
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(17, 8, 17, 8),
+        padding: const EdgeInsets.fromLTRB(16, 6, 12, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, size: 10, color: statusColor),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          "Driver status:",
+                          style: gilroyMedium(fontSize: 15, color: Colors.black87),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          online ? "Online" : "Offline",
+                          style: gilroyBold(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Semantics(
+                  label: "Driver online status",
+                  child: Switch(
+                    value: online,
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: purple,
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: Colors.redAccent,
+                    trackOutlineColor:
+                        const WidgetStatePropertyAll(Colors.transparent),
+                    onChanged: busy
+                        ? null
+                        : (value) => value
+                            ? timerController.goOnline()
+                            : _confirmGoOffline(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                online
+                    ? "Your live location is shared with the CabFlow dispatch system"
+                    : "Your live location is not shared. Go online to receive jobs",
+                maxLines: 1,
+                style: gilroyMedium(fontSize: 11, color: Colors.black54),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
   @override
   void dispose() {
     _panicChannel?.sink.close();
@@ -2260,7 +2368,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                 ),
               ),
 
-              const SizedBox(height: 5),
+              _buildOnlineToggle(),
 
               // Grid Buttons Section
               Expanded(
@@ -2505,4 +2613,4 @@ class _DashboardHomeState extends State<DashboardHome> {
       ],
     );
   }
-}
+}

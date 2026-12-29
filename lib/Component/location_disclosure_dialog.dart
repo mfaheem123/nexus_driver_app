@@ -132,7 +132,7 @@ Future<bool> showLocationDisclosureDialog({BuildContext? context}) async {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Cabflow requires access to your location at all times while you are logged in, including in the background, for passenger safety, dispatch, zone updates and journey tracking.",
+                          "CabFlow collects your location while you are online or on a job, even when the app is closed or not in use, for dispatch, zone updates, journey tracking and passenger safety. You go online when you log in. Tracking stops when you go offline or log out.",
                           style: TextStyle(
                             fontSize: 15,
                             height: 1.45,

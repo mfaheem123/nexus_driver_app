@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:driver_app_alpha/Component/Network/API.dart';
 import 'package:driver_app_alpha/Component/preload_navigation.dart';
 import 'package:driver_app_alpha/Component/location_disclosure_dialog.dart';
-import 'package:driver_app_alpha/Component/notification_disclosure_dialog.dart';
 import 'package:driver_app_alpha/Location/location_controller.dart';
 import 'package:driver_app_alpha/Routes/app_pages.dart';
 import 'package:driver_app_alpha/View/Deshboard/DriverDeshboard/DriverDeshboard/controller/controller.dart';
@@ -271,10 +270,7 @@ class AuthController extends GetxController {
     PostAuthLoader.value = true;
 
     try {
-      // 1. Show Notification Disclosure Dialog if not already granted
-      await showNotificationDisclosureDialog();
-
-      // 2. Get FCM Token safely (Wait for APNs token on iOS with retry loop)
+      // 1. Get FCM Token safely (Wait for APNs token on iOS with retry loop)
       String? fcmToken;
       try {
         if (Platform.isIOS) {
@@ -425,12 +421,12 @@ class AuthController extends GetxController {
 
         final controller = Get.find<TimerController>();
         controller.startSessionTimer();
-        controller.startSocketSession();
 
         bool isNTGDone = Api().sp.read('NTG') ?? false;
         debugPrint("🔐 NTG Value: $isNTGDone");
 
         if (isNTGDone) {
+          await controller.goOnline(askNotification: false);
           await preloadDashboardData();
           Get.offAllNamed(Routes.driverDashboard);
         } else {
@@ -466,6 +462,7 @@ class AuthController extends GetxController {
       if (response != null && response.statusCode == 200) {
         Api().sp.write('NTG', true);
         nTG.clear();
+        await Get.find<TimerController>().goOnline(askNotification: false);
         await preloadDashboardData();
         Get.offAllNamed(Routes.driverDashboard);
         print("-----------------------NTG Okay");

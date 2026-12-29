@@ -297,7 +297,6 @@ import 'package:driver_app_alpha/View/Auth/Controller/auth_controller.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:driver_app_alpha/Location/location_controller.dart';
-import 'package:driver_app_alpha/Location/location_services.dart';
 import 'package:driver_app_alpha/Component/notification_disclosure_dialog.dart';
 import 'package:geolocator/geolocator.dart'; // 🌍 Imported for opening settings toggles
 import '../Deshboard/DriverDeshboard/DriverDeshboard/model/driver_detail_model.dart' ;
@@ -327,11 +326,8 @@ class _SelectCompanyState extends State<SelectCompany> {
   }
 
   Future<void> handleStartupFlow() async {
-    // 1. Check location first
-    await LocationService.instance.getUserLocation(
-      controller: locationController,
-    );
-    // 2. Location allow hone ke baad notification disclosure popup dikhana
+    // Only notifications are requested at launch. Location is requested when the
+    // driver taps Login, so no location is read before that.
     await showNotificationDisclosureDialog();
   }
 

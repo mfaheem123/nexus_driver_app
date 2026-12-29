@@ -858,14 +858,17 @@ class FareController extends GetxController with WidgetsBindingObserver {
 
     if (sessionId != _meterSessionId) return;
 
+    await Get.find<TimerController>().goOnlineForJob();
+    if (sessionId != _meterSessionId) return;
+
     final LocationSettings locationSettings = defaultTargetPlatform == TargetPlatform.android
         ? AndroidSettings(
             accuracy: LocationAccuracy.high,
             distanceFilter: 5,
             intervalDuration: const Duration(seconds: 5),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'CabFlow Driver Active',
-              notificationText: 'Fare meter & live tracking active',
+              notificationTitle: 'Ride in progress',
+              notificationText: 'Tracking your location to calculate the fare.',
               notificationChannelName: 'Driver Live Tracking',
               enableWakeLock: true,
               setOngoing: true,

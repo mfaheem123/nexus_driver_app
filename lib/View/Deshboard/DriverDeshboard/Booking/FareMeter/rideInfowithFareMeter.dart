@@ -1197,7 +1197,7 @@ class _RideInfoFareMeterState extends State<RideInfoFareMeter> {
 
 
   // ================= WEB SOCKET REAL-TIME LISTENER =================
-  StreamSubscription<Position>? _positionStreamSubscription;
+  Timer? _distanceTimer;
 
   void _initFeaturesWebSocket() {
     // final String wsUrl = "ws://158.220.92.206:5000/websocket/driver-app-features?driver_id=${Api().sp.read('id')}";
@@ -1270,16 +1270,23 @@ class _RideInfoFareMeterState extends State<RideInfoFareMeter> {
       if (permission == LocationPermission.deniedForever) return;
     }
 
-    _positionStreamSubscription?.cancel();
-    _positionStreamSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
-      ),
-    ).listen((Position position) {
-      if (!mounted) return;
-      _calculateDistance(position);
-    });
+    if (!mounted) return;
+
+    // Poll instead of opening a position stream: geolocator shares one stream
+    // app-wide, so a stream opened here without a foreground service would stop
+    // live tracking and the fare meter from working in the background.
+    _distanceTimer?.cancel();
+    _distanceTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _refreshDistance(),
+    );
+    _refreshDistance();
+  }
+
+  Future<void> _refreshDistance() async {
+    final position = await Get.find<TimerController>().currentPosition();
+    if (!mounted || position == null) return;
+    _calculateDistance(position);
   }
 
   void _calculateDistance(Position driverPos) {
@@ -1325,8 +1332,8 @@ class _RideInfoFareMeterState extends State<RideInfoFareMeter> {
   void dispose() {
     // 🔥 Screen close hote hi socket stream, position stream aur wakelock close karna zaruri hai memory leaks se bachne ke liye
     _channel?.sink.close();
-    _positionStreamSubscription?.cancel();
-    _positionStreamSubscription = null;
+    _distanceTimer?.cancel();
+    _distanceTimer = null;
     WakelockPlus.disable();
     super.dispose();
   }
@@ -1609,8 +1616,8 @@ class _RideInfoFareMeterState extends State<RideInfoFareMeter> {
                                     text: "Swipe to Arrive",
                                     isLocked: isArriveButtonLocked,
                                     onComplete: () async {
-                                      await _positionStreamSubscription?.cancel();
-                                      _positionStreamSubscription = null;
+                                      _distanceTimer?.cancel();
+                                      _distanceTimer = null;
                                       await controller.JobStatus(6, booking.id.toString());
                                       await controller.GetJobBYNotification(booking.id.toString());
                                       final String vehicleTypeId = controller.getNotificationJobModelById?.booking?.vehicleTypeId?.toString() ?? booking.vehicleTypeId?.toString() ?? '';
@@ -1833,8 +1840,8 @@ class _RideInfoFareMeterState extends State<RideInfoFareMeter> {
                     : () async {
                         setState(() => _isOpeningFareMeter = true);
                         try {
-                          await _positionStreamSubscription?.cancel();
-                          _positionStreamSubscription = null;
+                          _distanceTimer?.cancel();
+                          _distanceTimer = null;
                           final String bId = booking.id.toString();
                           final String vId = booking.vehicleTypeId.toString();
                           await preloadBookingForRide(
@@ -2314,4 +2321,4 @@ class _SwipeActionButtonState extends State<SwipeActionButton> {
       ),
     );
   }
-}
+}
